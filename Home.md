@@ -1,1 +1,1 @@
-Welcome to the Vault wiki!
+Read Vault API Usage [Here](https://github.com/VintageGaming/Vault/wiki/API-Usage)
