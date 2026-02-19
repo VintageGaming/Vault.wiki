@@ -11,7 +11,7 @@ How to include the API with Maven:
 <dependencies>
     <dependency>
         <groupId>com.github.VintageGaming</groupId>
-        <artifactId>VaultAPI</artifactId>
+        <artifactId>Vault</artifactId>
         <version>Release</version>
         <scope>provided</scope>
     </dependency>
