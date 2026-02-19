@@ -1,0 +1,261 @@
+# Custom VaultAPI - Abstraction Library API for Bukkit Plugins
+
+How to include the API with Maven: 
+```xml
+<repositories>
+    <repository>
+        <id>jitpack.io</id>
+        <url>https://jitpack.io</url>
+    </repository>
+</repositories>
+<dependencies>
+    <dependency>
+        <groupId>com.github.VintageGaming</groupId>
+        <artifactId>VaultAPI</artifactId>
+        <version>[LATEST]</version>
+        <scope>provided</scope>
+    </dependency>
+</dependencies>
+```
+
+How to include the API with Gradle:
+```groovy
+repositories {
+    maven { url 'https://jitpack.io' }
+}
+dependencies {
+    compileOnly "com.github.VintageGaming:Vault:+"
+}
+```
+
+## Building
+VaultAPI comes with all libraries needed to build from the current branch.
+
+## Implementing Custom Vault (No Change)
+Implementing the Custom Vault is quite simple and hasn't changed. It requires getting the Economy, Permission, or Chat service from the Bukkit ServiceManager. If a Server is using the Original Vault Plugin, there will be no issues.
+See the example below:
+
+```java
+package com.example.plugin;
+
+import net.milkbowl.vault.chat.Chat;
+import net.milkbowl.vault.economy.Economy;
+import net.milkbowl.vault.economy.EconomyResponse;
+import net.milkbowl.vault.permission.Permission;
+
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.RegisteredServiceProvider;
+import org.bukkit.plugin.java.JavaPlugin;
+
+public class ExamplePlugin extends JavaPlugin {
+    
+    private static Economy econ = null;
+    private static Permission perms = null;
+    private static Chat chat = null;
+
+    @Override
+    public void onDisable() {
+        getLogger().info(String.format("[%s] Disabled Version %s", getDescription().getName(), getDescription().getVersion()));
+    }
+
+    @Override
+    public void onEnable() {
+        if (!setupEconomy() ) {
+            getLogger().severe(String.format("[%s] - Disabled due to no Vault dependency found!", getDescription().getName()));
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        setupPermissions();
+        setupChat();
+    }
+    
+    private boolean setupEconomy() {
+        if (getServer().getPluginManager().getPlugin("Vault") == null) {
+            return false;
+        }
+        RegisteredServiceProvider<Economy> rsp = getServer().getServicesManager().getRegistration(Economy.class);
+        if (rsp == null) {
+            return false;
+        }
+        econ = rsp.getProvider();
+        return econ != null;
+    }
+    
+    private boolean setupChat() {
+        RegisteredServiceProvider<Chat> rsp = getServer().getServicesManager().getRegistration(Chat.class);
+        chat = rsp.getProvider();
+        return chat != null;
+    }
+    
+    private boolean setupPermissions() {
+        RegisteredServiceProvider<Permission> rsp = getServer().getServicesManager().getRegistration(Permission.class);
+        perms = rsp.getProvider();
+        return perms != null;
+    }
+    
+    public static Economy getEconomy() {
+        return econ;
+    }
+    
+    public static Permission getPermissions() {
+        return perms;
+    }
+    
+    public static Chat getChat() {
+        return chat;
+    }
+}
+```
+
+## Implementing VaultUnlocked/Vault2 Multi-Currency API -- Also Added Directly into the Main VaultAPI, but leaving Vault2 Directory for plugins implementing it already.
+Implementing VaultUnlocked/Vault2 API is quite simple. It requires getting the Economy, Permission, or Chat service from the Bukkit ServiceManager. See the example below:
+
+```java
+package com.example.plugin;
+
+import java.util.logging.Logger;
+
+import net.milkbowl.vault2.chat.Chat;
+import net.milkbowl.vault2.economy.Economy;
+import net.milkbowl.vault2.economy.EconomyResponse;
+import net.milkbowl.vault2.permission.Permission;
+
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.RegisteredServiceProvider;
+import org.bukkit.plugin.java.JavaPlugin;
+
+public class ExamplePlugin extends JavaPlugin {
+    
+    private static Economy econ = null;
+    private static Permission perms = null;
+    private static Chat chat = null;
+
+    @Override
+    public void onDisable() {
+        getLogger().info(String.format("[%s] Disabled Version %s", getDescription().getName(), getDescription().getVersion()));
+    }
+
+    @Override
+    public void onEnable() {
+        if (!setupEconomy()) {
+            getLogger().severe(String.format("[%s] - Disabled due to no Vault dependency found!", getDescription().getName()));
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        setupPermissions();
+        setupChat();
+    }
+    
+    private boolean setupEconomy() {
+        if (getServer().getPluginManager().getPlugin("Vault") == null) {
+            return false;
+        }
+        RegisteredServiceProvider<Economy> rsp = getServer().getServicesManager().getRegistration(Economy.class);
+        if (rsp == null) {
+            return false;
+        }
+        econ = rsp.getProvider();
+        return econ != null;
+    }
+    
+    private boolean setupChat() {
+        RegisteredServiceProvider<Chat> rsp = getServer().getServicesManager().getRegistration(Chat.class);
+        chat = rsp.getProvider();
+        return chat != null;
+    }
+    
+    private boolean setupPermissions() {
+        RegisteredServiceProvider<Permission> rsp = getServer().getServicesManager().getRegistration(Permission.class);
+        perms = rsp.getProvider();
+        return perms != null;
+    }
+    
+    public static Economy getEconomy() {
+        return econ;
+    }
+    
+    public static Permission getPermissions() {
+        return perms;
+    }
+    
+    public static Chat getChat() {
+        return chat;
+    }
+}
+```
+
+## Hooking into Original/Custom Vault API -- For Creating New Economy and Permissions Plugins that Work with Vault
+Hooking into Vault isn't Exclusively posted by them (that I've seen), so I figured I'd Include. See the example below:
+
+```java
+
+//For Creating Economy Plugins that Work with Vault as an Economy Provider
+    public void hookIntoVaultEconomy() {
+        // Check if Vault is on the server
+        Plugin vault = getServer().getPluginManager().getPlugin("Vault");
+        if (vault == null) {
+            getLogger().info("Vault not found, Economy hook disabled.");
+            return;
+        }
+
+        net.milkbowl.vault.economy.Economy economyProvider;
+
+        //Using Original Vault Api without Vault2 Implementations
+        if (!vault.getDescription().getAuthors().getLast().equalsIgnoreCase("vintagegaming")) {
+            //Supply Original Vault Economy Implementation
+            economyProvider = new OldVaultEconomy(this);
+            getLogger().info("Using Old Vault Economy Integration.");
+        }
+
+        //Using New Vault Api with or without Vault2 Implementations
+        else {
+            //Supply your Vault2 Economy Implementation
+            economyProvider = new NewVaultEconomy(this);
+            getLogger().info("Found New Vault Economy Integration!");
+        }
+
+        getServer().getServicesManager().register(net.milkbowl.vault.economy.Economy.class, economyProvider, this, ServicePriority.Highest);
+        getLogger().info("Successfully hooked into Vault as an Economy provider!");
+    }
+
+//For Creating Permission Plugins that Work with Vault as a Permissions Provider
+    public void hookIntoVaultPermission() {
+        // Check if Vault is on the server
+        Plugin vault = getServer().getPluginManager().getPlugin("Vault");
+        if (vault == null) {
+            getLogger().info("Vault not found, hook disabled.");
+            return;
+        }
+
+        // Check if a permission service is already registered.
+        if (getServer().getServicesManager().getRegistration(Permission.class) != null) {
+            getLogger().info("A permission plugin is already registered with Vault. Skipping hook.");
+            return;
+        }
+
+
+        net.milkbowl.vault.permission.Permission permissionProvider;
+
+        if (!vault.getDescription().getAuthors().getLast().equalsIgnoreCase("vintagegaming")) {
+            permissionProvider = new OldVaultPermissions(this);
+            getLogger().info("Using Old Vault Integration.");
+        }
+        else {
+            permissionProvider = new NewVaultPermissions(this);
+            getLogger().info("Found New Vault Integration!");
+        }
+
+        // Register Your permission provider with Vault's service manager.
+        // ServicePriority.Highest means other plugins should prefer our provider if multiple are available.
+        getServer().getServicesManager().register(net.milkbowl.vault.permission.Permission.class, permissionProvider, this, ServicePriority.Highest);
+
+        getLogger().info("Successfully hooked into Vault as a permission provider!");
+    }
+
+```
+
+
