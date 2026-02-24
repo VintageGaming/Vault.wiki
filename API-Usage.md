@@ -28,11 +28,8 @@ dependencies {
 }
 ```
 
-## Building
-VaultAPI comes with all libraries needed to build from the current branch.
-
 ## Implementing Custom Vault (No Change)
-Implementing the Custom Vault is quite simple and hasn't changed. It requires getting the Economy, Permission, or Chat service from the Bukkit ServiceManager. If a Server is using the Original Vault Plugin, there will be no issues.
+Implementing the Custom Vault is quite simple and hasn't changed. It requires getting the Economy, Permission, Chat, or CustomItem service from the Bukkit ServiceManager. If a Server is using the Original Vault Plugin, there will be no issues.
 See the example below:
 
 ```java
@@ -123,7 +120,7 @@ public class ExamplePlugin extends JavaPlugin {
 ```
 
 ## Implementing VaultUnlocked/Vault2 Multi-Currency API -- Also Added Directly into the Main VaultAPI, but leaving Vault2 Directory for plugins implementing it already.
-Implementing VaultUnlocked/Vault2 API is quite simple. It requires getting the Economy, Permission, or Chat service from the Bukkit ServiceManager. See the example below:
+Implementing VaultUnlocked/Vault2 API is quite simple. It requires getting the Economy, Permission, Chat, or CustomItem service from the Bukkit ServiceManager. See the example below:
 
 ```java
 package com.example.plugin;
@@ -214,7 +211,7 @@ public class ExamplePlugin extends JavaPlugin {
 }
 ```
 
-## Hooking into Original/Custom Vault API -- For Creating New Economy and Permissions Plugins that Work with Vault
+## Hooking into Original/Custom Vault API -- For Creating New Economy, Permissions, and CustomItem Plugins that Work with Vault
 Hooking into Vault isn't Exclusively posted by them (that I've seen), so I figured I'd Include. See the example below:
 
 ```java
