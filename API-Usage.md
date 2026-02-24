@@ -12,7 +12,7 @@ How to include the API with Maven:
     <dependency>
         <groupId>com.github.VintageGaming</groupId>
         <artifactId>Vault</artifactId>
-        <version>Release</version>
+        <version>[Version]</version>
         <scope>provided</scope>
     </dependency>
 </dependencies>
@@ -42,6 +42,7 @@ import net.milkbowl.vault.chat.Chat;
 import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.economy.EconomyResponse;
 import net.milkbowl.vault.permission.Permission;
+import net.milkbowl.vault.items.api.CustomItemRegistry;
 
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -54,6 +55,7 @@ public class ExamplePlugin extends JavaPlugin {
     private static Economy econ = null;
     private static Permission perms = null;
     private static Chat chat = null;
+    private static CustomItemRegistry customItemRegistry = null;
 
     @Override
     public void onDisable() {
@@ -69,6 +71,7 @@ public class ExamplePlugin extends JavaPlugin {
         }
         setupPermissions();
         setupChat();
+        setupCustomItems();
     }
     
     private boolean setupEconomy() {
@@ -94,6 +97,12 @@ public class ExamplePlugin extends JavaPlugin {
         perms = rsp.getProvider();
         return perms != null;
     }
+
+    private boolean setupCustomItems() {
+        RegisteredServiceProvider<CustomItemRegistry> rsp = getServer().getServicesManager().getRegistration(CustomItemRegistry.class);
+        customItemRegistry = rsp.getProvider();
+        return customItemRegistry != null;
+    }
     
     public static Economy getEconomy() {
         return econ;
@@ -105,6 +114,10 @@ public class ExamplePlugin extends JavaPlugin {
     
     public static Chat getChat() {
         return chat;
+    }
+
+    public static CustomItemRegistry getCustomItemRegistry() {
+        return customItemRegistry;
     }
 }
 ```
@@ -121,6 +134,7 @@ import net.milkbowl.vault2.chat.Chat;
 import net.milkbowl.vault2.economy.Economy;
 import net.milkbowl.vault2.economy.EconomyResponse;
 import net.milkbowl.vault2.permission.Permission;
+import net.milkbowl.vault.items.api.CustomItemRegistry;
 
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -133,6 +147,7 @@ public class ExamplePlugin extends JavaPlugin {
     private static Economy econ = null;
     private static Permission perms = null;
     private static Chat chat = null;
+    private static CustomItemRegistry customItemRegistry = null;
 
     @Override
     public void onDisable() {
@@ -148,6 +163,7 @@ public class ExamplePlugin extends JavaPlugin {
         }
         setupPermissions();
         setupChat();
+        setupCustomItems();
     }
     
     private boolean setupEconomy() {
@@ -173,6 +189,12 @@ public class ExamplePlugin extends JavaPlugin {
         perms = rsp.getProvider();
         return perms != null;
     }
+
+    private boolean setupCustomItems() {
+        RegisteredServiceProvider<CustomItemRegistry> rsp = getServer().getServicesManager().getRegistration(CustomItemRegistry.class);
+        customItemRegistry = rsp.getProvider();
+        return customItemRegistry != null;
+    }
     
     public static Economy getEconomy() {
         return econ;
@@ -184,6 +206,10 @@ public class ExamplePlugin extends JavaPlugin {
     
     public static Chat getChat() {
         return chat;
+    }
+
+    public static CustomItemRegistry getCustomItemRegistry() {
+        return customItemRegistry;
     }
 }
 ```
@@ -254,6 +280,27 @@ Hooking into Vault isn't Exclusively posted by them (that I've seen), so I figur
         getServer().getServicesManager().register(net.milkbowl.vault.permission.Permission.class, permissionProvider, this, ServicePriority.Highest);
 
         getLogger().info("Successfully hooked into Vault as a permission provider!");
+    }
+
+// For Becoming a CustomItems Provider with Vault
+    public void hookIntoVaultCustomItems() {
+        // Check if Vault is on the server
+        Plugin vault = getServer().getPluginManager().getPlugin("Vault");
+        if (vault == null) {
+            getLogger().info("Vault not found, hook disabled.");
+            return;
+        }
+        // Check if it's THIS Version of Vault
+        if (!vault.getDescription().getAuthors().getLast().equalsIgnoreCase("vintagegaming")) {
+            RegisteredServiceProvider<CustomItemRegistry> rsp = getServer().getServicesManager().getRegistration(CustomItemRegistry.class);
+
+            if (rsp != null) {
+                CustomItemRegistry registry = rsp.getProvider();
+                // We get the direct instance of your class (class that implements CustomItemProvider)
+                registry.registerProvider(new MyCustomItemProvider());
+            }
+            getLogger().info("Hooked into Vault CustomItemsRegistry.");
+        }
     }
 
 ```
