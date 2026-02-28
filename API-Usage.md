@@ -142,6 +142,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 public class ExamplePlugin extends JavaPlugin {
     
     private static Economy econ = null;
+    private static net.milkbowl.vault2.economy.Economy vaultUnlocked;
     private static Permission perms = null;
     private static Chat chat = null;
     private static CustomItemRegistry customItemRegistry = null;
@@ -167,12 +168,12 @@ public class ExamplePlugin extends JavaPlugin {
         if (getServer().getPluginManager().getPlugin("Vault") == null) {
             return false;
         }
-        RegisteredServiceProvider<Economy> rsp = getServer().getServicesManager().getRegistration(Economy.class);
-        if (rsp == null) {
-            return false;
-        }
-        econ = rsp.getProvider();
-        return econ != null;
+        RegisteredServiceProvider<Economy> vault = getServer().getServicesManager().getRegistration(Economy.class);
+        RegisteredServiceProvider<net.milkbowl.vault2.economy.Economy> vault2 = getServer().getServicesManager().getRegistration(net.milkbowl.vault2.economy.Economy.class);
+
+        econ = vault.getProvider();
+        vaultUnlocked = vault2.getProvider();
+        return (econ != null || vaultUnlocked != null);
     }
     
     private boolean setupChat() {
@@ -195,6 +196,10 @@ public class ExamplePlugin extends JavaPlugin {
     
     public static Economy getEconomy() {
         return econ;
+    }
+
+    public static net.milkbowl.vault2.economy.Economy getVaultUnlocked() {
+        return vaultUnlocked;
     }
     
     public static Permission getPermissions() {
@@ -227,22 +232,25 @@ Hooking into Vault isn't Exclusively posted by them (that I've seen), so I figur
 
         net.milkbowl.vault.economy.Economy economyProvider;
 
-        //Using Original Vault Api without Vault2 Implementations
-        if (!vault.getDescription().getAuthors().getLast().equalsIgnoreCase("vintagegaming")) {
-            //Supply Original Vault Economy Implementation
-            economyProvider = new OldVaultEconomy(this);
-            getLogger().info("Using Old Vault Economy Integration.");
+        // Using Original Vault Api without Vault2 Implementations
+        if (vault.getDescription().getAuthors().contains("vintagegaming")) {
+            //Supply VintageVault Economy Implementation
+            economyProvider = new VintageVaultEconomy(this);
+            getLogger().info("Using VintageVault Economy Integration.");
         }
-
-        //Using New Vault Api with or without Vault2 Implementations
+        // Using VaultUnlocked Api -> Requires registering a vault2.economy.Economy class instead of vault.economy.Economy
+        else if (vault.getDescription().getAuthors().contains("creatorfromhell")) {
+            getLogger().info("Using VaultUnlocked Economy Integration.");
+            getServer().getServicesManager().register(net.milkbowl.vault2.economy.Economy.class, new VaultUnlockedEconomy(), this, ServicePriority.Highest);
+            return;
+        }
+        // Using Original Vault Api
         else {
-            //Supply your Vault2 Economy Implementation
-            economyProvider = new NewVaultEconomy(this);
-            getLogger().info("Found New Vault Economy Integration!");
+            economyProvider = new OriginalVaultEconomy(this);
+            getLogger().info("Using Original Vault Economy Integration!");
         }
-
+        
         getServer().getServicesManager().register(net.milkbowl.vault.economy.Economy.class, economyProvider, this, ServicePriority.Highest);
-        getLogger().info("Successfully hooked into Vault as an Economy provider!");
     }
 
 //For Creating Permission Plugins that Work with Vault as a Permissions Provider
@@ -263,7 +271,7 @@ Hooking into Vault isn't Exclusively posted by them (that I've seen), so I figur
 
         net.milkbowl.vault.permission.Permission permissionProvider;
 
-        if (!vault.getDescription().getAuthors().getLast().equalsIgnoreCase("vintagegaming")) {
+        if (!vault.getDescription().getAuthors().contains("vintagegaming")) {
             permissionProvider = new OldVaultPermissions(this);
             getLogger().info("Using Old Vault Integration.");
         }
@@ -288,7 +296,7 @@ Hooking into Vault isn't Exclusively posted by them (that I've seen), so I figur
             return;
         }
         // Check if it's THIS Version of Vault
-        if (!vault.getDescription().getAuthors().getLast().equalsIgnoreCase("vintagegaming")) {
+        if (!vault.getDescription().getAuthors().contains("vintagegaming")) {
             RegisteredServiceProvider<CustomItemRegistry> rsp = getServer().getServicesManager().getRegistration(CustomItemRegistry.class);
 
             if (rsp != null) {
